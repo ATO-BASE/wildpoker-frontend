@@ -52,7 +52,7 @@ const GameStagePage: React.FC = () => {
 
   const fetchRooms = useCallback(async () => {
     if (!tournamentId) return;
-
+    console.log("<<<tournament>>>", tournament);
     // console.log("USECALLBACK TOKEN", token);
     // if(!token)return;
     

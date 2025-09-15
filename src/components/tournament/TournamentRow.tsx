@@ -92,6 +92,43 @@ const TournamentRow = ({ tournament, onBannerClick }: TournamentRowProps) => {
         }
     };
 
+    const handleEnterLobby = async () => {
+        if (!user) {
+            toast.error('You must be logged in to enter lobby.');
+            return;
+        }
+
+        try {
+            // Call the API to update registration status to 'in_lobby'
+            const token = localStorage.getItem('authToken');
+            const response = await fetch(`${API_BASE_URL}/api/users/tournaments/${tournament.id}/enter-lobby`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                toast.success('Successfully entered lobby!');
+                // Navigate to game stage after successful API call
+                navigate(`/gamestage/${tournament.id}`, {
+                    state: {
+                        tournament: tournament,
+                        isFromTournament: true
+                    }
+                });
+            } else {
+                const errorData = await response.json();
+                console.error('❌ Enter lobby error:', errorData);
+                toast.error(errorData.error || 'Failed to enter lobby');
+            }
+        } catch (error) {
+            console.error('Error entering lobby:', error);
+            toast.error('Failed to enter lobby');
+        }
+    };
+
     const handleAction = async () => {
         if (!isAuth()) {
             toast.error('You must be logged in to perform this action.');
@@ -108,12 +145,7 @@ const TournamentRow = ({ tournament, onBannerClick }: TournamentRowProps) => {
             // Tournament is running
             if (isRegistered()) {
                 // Enter lobby if registered
-                navigate(`/gamestage/${tournament.id}`, {
-                    state: {
-                        tournament: tournament,
-                        isFromTournament: true
-                    }
-                });
+                await handleEnterLobby();
             } else if (isLatetime()) {
                 // Bonus register during late registration period
                 await handleRegister();
